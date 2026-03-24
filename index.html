@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de ISR — Bienes Inmuebles México</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #FFFFFF; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+<script type="text/babel">
+const { useState, useMemo } = React;
+
+
+
+// ─── EMBEDDED FISCAL DATA ────────────────────────────────────────────
+const INPC_DATA = {"2026":{"1":143.588,"2":144.307},"2025":{"1":138.343,"2":138.726,"3":139.161,"4":139.62,"5":140.012,"6":140.405,"7":140.78,"8":140.867,"9":141.197,"10":141.708,"11":142.645,"12":143.042},"2024":{"1":133.555,"2":133.681,"3":134.065,"4":134.336,"5":134.087,"6":134.594,"7":136.003,"8":136.013,"9":136.08,"10":136.828,"11":137.424,"12":137.949},"2023":{"1":127.336,"2":128.046,"3":128.389,"4":128.363,"5":128.084,"6":128.214,"7":128.832,"8":129.545,"9":130.12,"10":130.609,"11":131.445,"12":132.373},"2022":{"1":118.002,"2":118.981,"3":120.159,"4":120.809,"5":121.022,"6":122.044,"7":122.948,"8":123.803,"9":124.571,"10":125.276,"11":125.997,"12":126.478},"2021":{"1":110.21,"2":110.907,"3":111.824,"4":112.19,"5":112.419,"6":113.018,"7":113.682,"8":113.899,"9":114.601,"10":115.561,"11":116.884,"12":117.308},"2020":{"1":106.447,"2":106.889,"3":106.838,"4":105.755,"5":106.162,"6":106.743,"7":107.444,"8":107.867,"9":108.114,"10":108.774,"11":108.856,"12":109.271},"2019":{"1":103.108,"2":103.079,"3":103.476,"4":103.531,"5":103.233,"6":103.299,"7":103.687,"8":103.67,"9":103.942,"10":104.503,"11":105.346,"12":105.934},"2018":{"1":98.795,"2":99.17137,"3":99.49216,"4":99.15485,"5":98.99408,"6":99.37646,"7":99.9091,"8":100.492,"9":100.917,"10":101.44,"11":102.303,"12":103.02},"2017":{"1":93.60388,"2":94.14478,"3":94.72249,"4":94.83893,"5":94.72549,"6":94.96364,"7":95.32274,"8":95.79377,"9":96.09352,"10":96.69827,"11":97.69517,"12":98.27288},"2016":{"1":89.38638,"2":89.77778,"3":89.91,"4":89.62528,"5":89.22561,"6":89.32403,"7":89.55691,"8":89.80933,"9":90.35774,"10":90.90615,"11":91.61683,"12":92.03903},"2015":{"1":87.1101,"2":87.27538,"3":87.63072,"4":87.40384,"5":86.96737,"6":87.11311,"7":87.24082,"8":87.42488,"9":87.75242,"10":88.20392,"11":88.68547,"12":89.04682},"2014":{"1":84.51905,"2":84.73316,"3":84.96529,"4":84.80678,"5":84.53558,"6":84.68207,"7":84.91496,"8":85.21997,"9":85.59634,"10":86.06963,"11":86.76378,"12":87.18898},"2013":{"1":80.89278,"2":81.29094,"3":81.88743,"4":81.94152,"5":81.66882,"6":81.61924,"7":81.59219,"8":81.82433,"9":82.13234,"10":82.52299,"11":83.29227,"12":83.77006},"2012":{"1":78.34305,"2":78.50231,"3":78.54739,"4":78.30098,"5":78.05382,"6":78.41367,"7":78.8539,"8":79.09054,"9":79.43912,"10":79.84104,"11":80.38344,"12":80.56824},"2011":{"1":75.29599,"2":75.57846,"3":75.72345,"4":75.71744,"5":75.15926,"6":75.15551,"7":75.51611,"8":75.63556,"9":75.82111,"10":76.33271,"11":77.15833,"12":77.79239},"2010":{"1":72.55205,"2":72.97167,"3":73.48973,"4":73.25556,"5":72.79398,"6":72.77118,"7":72.92919,"8":73.13175,"9":73.51511,"10":73.96893,"11":74.56158,"12":74.93095},"2009":{"1":69.45615,"2":69.60949,"3":70.00995,"4":70.25499,"5":70.05036,"6":70.17935,"7":70.37052,"8":70.53888,"9":70.89272,"10":71.10719,"11":71.47605,"12":71.77186},"2008":{"1":65.35056,"2":65.54483,"3":66.01989,"4":66.17013,"5":66.09864,"6":66.37217,"7":66.74206,"8":67.12749,"9":67.58493,"10":68.04549,"11":68.81894,"12":69.29555},"2007":{"1":63.01621,"2":63.19235,"3":63.32911,"4":63.2913,"5":62.98253,"6":63.05817,"7":63.326,"8":63.584,"9":64.0777,"10":64.32741,"11":64.78122,"12":65.04906},"2006":{"1":60.60363,"2":60.69636,"3":60.77251,"4":60.86162,"5":60.59067,"6":60.643,"7":60.80929,"8":61.11961,"9":61.73661,"10":62.00652,"11":62.33186,"12":62.69242},"2005":{"1":58.30916,"2":58.50343,"3":58.76712,"4":58.97642,"5":58.82825,"6":58.77178,"7":59.0018,"8":59.07226,"9":59.30901,"10":59.45458,"11":59.88249,"12":60.25031},"2004":{"1":55.77432,"2":56.10794,"3":56.29807,"4":56.38303,"5":56.2416,"6":56.33174,"7":56.47939,"8":56.82804,"9":57.29792,"10":57.69475,"11":58.1869,"12":58.30709},"2003":{"1":53.52544,"2":53.67412,"3":54.01293,"4":54.10514,"5":53.93056,"6":53.97511,"7":54.05334,"8":54.21549,"9":54.53824,"10":54.73821,"11":55.19254,"12":55.42981},"2002":{"1":50.90047,"2":50.86775,"3":51.12795,"4":51.40723,"5":51.51143,"6":51.76259,"7":51.91118,"8":52.10856,"9":52.42198,"10":52.65304,"11":53.07888,"12":53.30993},"2001":{"1":48.57548,"2":48.54333,"3":48.85089,"4":49.09731,"5":49.20997,"6":49.32636,"7":49.1982,"8":49.48969,"9":49.95038,"10":50.17614,"11":50.36515,"12":50.4349},"2000":{"1":44.93083,"2":45.32938,"3":45.58068,"4":45.84002,"5":46.01138,"6":46.28392,"7":46.46447,"8":46.71979,"9":47.06107,"10":47.38514,"11":47.79029,"12":48.30767},"1999":{"1":40.46977,"2":41.01364,"3":41.39468,"4":41.77458,"5":42.02588,"6":42.30201,"7":42.58158,"8":42.82126,"9":43.23502,"10":43.50885,"11":43.89578,"12":44.33552},"1998":{"1":34.00392,"2":34.59924,"3":35.00453,"4":35.33204,"5":35.61348,"6":36.03442,"7":36.38188,"8":36.73163,"9":37.32738,"10":37.86227,"11":38.53279,"12":39.47297},"1997":{"1":29.49889,"2":29.9946,"3":30.36789,"4":30.69597,"5":30.97612,"6":31.25096,"7":31.52321,"8":31.8035,"9":32.19961,"10":32.45694,"11":32.82004,"12":33.27987},"1996":{"1":23.32975,"2":23.87426,"3":24.39983,"4":25.09345,"5":25.55084,"6":25.9669,"7":26.33603,"8":26.68607,"9":27.11275,"10":27.45117,"11":27.86708,"12":28.75934},"1995":{"1":15.37699,"2":16.02871,"3":16.97362,"4":18.32613,"5":19.09209,"6":19.69802,"7":20.09959,"8":20.43298,"9":20.85564,"10":21.28476,"11":21.80961,"12":22.52017},"1994":{"1":13.95037,"2":14.02212,"3":14.09422,"4":14.16325,"5":14.23168,"6":14.30289,"7":14.36633,"8":14.43329,"9":14.53594,"10":14.61225,"11":14.69036,"12":14.8192},"1993":{"1":12.97732,"2":13.08335,"3":13.15959,"4":13.23548,"5":13.31114,"6":13.3858,"7":13.45012,"8":13.52211,"9":13.62226,"10":13.67797,"11":13.7383,"12":13.84305},"1992":{"1":11.65778,"2":11.7959,"3":11.91595,"4":12.02217,"5":12.10144,"6":12.18335,"7":12.26027,"8":12.33559,"9":12.4429,"10":12.53249,"11":12.63662,"12":12.81655},"1991":{"1":9.88388,"2":10.05642,"3":10.19984,"4":10.30669,"5":10.40744,"6":10.51665,"7":10.60958,"8":10.68342,"9":10.78985,"10":10.91534,"11":11.18637,"12":11.44968},"1990":{"1":7.77604,"2":7.95212,"3":8.09231,"4":8.21547,"5":8.35884,"6":8.54294,"7":8.69873,"8":8.84695,"9":8.97306,"10":9.10206,"11":9.34372,"12":9.63821},"1989":{"1":6.34902,"2":6.43518,"3":6.50494,"4":6.60222,"5":6.6931,"6":6.77438,"7":6.84215,"8":6.90733,"9":6.97339,"10":7.07653,"11":7.17586,"12":7.41803},"1988":{"1":4.71825,"2":5.11178,"3":5.37355,"4":5.53894,"5":5.64611,"6":5.76129,"7":5.85746,"8":5.91134,"9":5.94514,"10":5.99049,"11":6.07065,"12":6.19732},"1987":{"1":1.7044,"2":1.82739,"3":1.94815,"4":2.11861,"5":2.27833,"6":2.44315,"7":2.64102,"8":2.85687,"9":3.04508,"10":3.29884,"11":3.56051,"12":4.08639},"1986":{"1":0.83409,"2":0.87117,"3":0.91167,"4":0.95926,"5":1.01257,"6":1.07757,"7":1.13133,"8":1.22153,"9":1.29481,"10":1.36882,"11":1.4613,"12":1.57673},"1985":{"1":0.50271,"2":0.5236,"3":0.54389,"4":0.56062,"5":0.5739,"6":0.58828,"7":0.60876,"8":0.63538,"9":0.66075,"10":0.68585,"11":0.7175,"12":0.76634},"1984":{"1":0.31273,"2":0.32923,"3":0.3433,"4":0.35816,"5":0.37003,"6":0.38342,"7":0.39599,"8":0.40725,"9":0.41938,"10":0.43403,"11":0.44893,"12":0.468},"1983":{"1":0.18036,"2":0.19003,"3":0.19923,"4":0.21185,"5":0.22103,"6":0.2294,"7":0.24075,"8":0.25009,"9":0.25779,"10":0.26634,"11":0.28198,"12":0.29405},"1982":{"1":0.08587,"2":0.08924,"3":0.0925,"4":0.09751,"5":0.10299,"6":0.10795,"7":0.11352,"8":0.12626,"9":0.133,"10":0.13989,"11":0.14696,"12":0.16266},"1981":{"1":0.06562,"2":0.06723,"3":0.06866,"4":0.07021,"5":0.07128,"6":0.07227,"7":0.07354,"8":0.07506,"9":0.07646,"10":0.07815,"11":0.07966,"12":0.0818},"1980":{"1":0.05134,"2":0.05253,"3":0.05361,"4":0.05455,"5":0.05544,"6":0.05654,"7":0.05811,"8":0.05932,"9":0.05998,"10":0.06089,"11":0.06194,"12":0.06357},"1979":{"1":0.04224,"2":0.04284,"3":0.04343,"4":0.04381,"5":0.04439,"6":0.04488,"7":0.04542,"8":0.04611,"9":0.04668,"10":0.04749,"11":0.0481,"12":0.04896},"1978":{"1":0.03589,"2":0.03641,"3":0.03679,"4":0.0372,"5":0.03756,"6":0.03808,"7":0.03872,"8":0.03911,"9":0.03956,"10":0.04003,"11":0.04045,"12":0.04079},"1977":{"1":0.03003,"2":0.03069,"3":0.03123,"4":0.0317,"5":0.03198,"6":0.03237,"7":0.03273,"8":0.03341,"9":0.034,"10":0.03426,"11":0.03463,"12":0.03511},"1976":{"1":0.02332,"2":0.02376,"3":0.02399,"4":0.02416,"5":0.02432,"6":0.02442,"7":0.02463,"8":0.02486,"9":0.02571,"10":0.02716,"11":0.02839,"12":0.0291},"1975":{"1":0.02082,"2":0.02093,"3":0.02106,"4":0.02124,"5":0.02152,"6":0.02189,"7":0.02207,"8":0.02226,"9":0.02242,"10":0.02253,"11":0.02269,"12":0.02288},"1974":{"1":0.01765,"2":0.01805,"3":0.01819,"4":0.01844,"5":0.01858,"6":0.01877,"7":0.01904,"8":0.01924,"9":0.01946,"10":0.01984,"11":0.02039,"12":0.02055},"1973":{"1":0.01425,"2":0.01436,"3":0.01449,"4":0.01472,"5":0.01488,"6":0.015,"7":0.01538,"8":0.01563,"9":0.016,"10":0.01621,"11":0.01641,"12":0.01704},"1972":{"1":0.01336,"2":0.0134,"3":0.01348,"4":0.01356,"5":0.01359,"6":0.01369,"7":0.01374,"8":0.01383,"9":0.01389,"10":0.0139,"11":0.01399,"12":0.01404},"1971":{"1":0.0128,"2":0.01285,"3":0.0129,"4":0.01297,"5":0.01299,"6":0.01305,"7":0.01304,"8":0.01316,"9":0.01321,"10":0.01322,"11":0.01324,"12":0.0133},"1970":{"1":0.0122,"2":0.0122,"3":0.01223,"4":0.01225,"5":0.01227,"6":0.01235,"7":0.01241,"8":0.01247,"9":0.0125,"10":0.0125,"11":0.01257,"12":0.01267},"1969":{"1":0.01159,"2":0.01164,"3":0.01165,"4":0.01168,"5":0.01168,"6":0.01172,"7":0.01177,"8":0.01178,"9":0.01189,"10":0.01201,"11":0.01202,"12":0.01211}};
+
+const TARIFAS = [
+  { li: 0.01, ls: 10135.11, cf: 0, pct: 1.92 },
+  { li: 10135.12, ls: 86022.11, cf: 194.59, pct: 6.40 },
+  { li: 86022.12, ls: 151176.19, cf: 5051.37, pct: 10.88 },
+  { li: 151176.20, ls: 175735.66, cf: 12140.13, pct: 16.00 },
+  { li: 175735.67, ls: 210403.69, cf: 16069.64, pct: 17.92 },
+  { li: 210403.70, ls: 424353.97, cf: 22282.14, pct: 21.36 },
+  { li: 424353.98, ls: 668840.14, cf: 67981.92, pct: 23.52 },
+  { li: 668840.15, ls: 1276925.98, cf: 125485.07, pct: 30.00 },
+  { li: 1276925.99, ls: 1702567.97, cf: 307910.81, pct: 32.00 },
+  { li: 1702567.98, ls: 5107703.92, cf: 444116.23, pct: 34.00 },
+  { li: 5107703.93, ls: Infinity, cf: 1601862.46, pct: 35.00 },
+];
+
+const FACTORES_3151 = [1,1.04,1.09,1.17,1.26,1.3,1.34,1.4,1.48,1.55,1.59,1.64,1.71,1.77,1.84,1.91,1.99,2.12,2.2,2.28,2.37,2.48,2.58,2.72,2.85,3.08,3.42,4.07,4.69,5.93,9,9.92,10.66,11.87,14,17.79,21.79,29.32,81.17,165.86,275.19,442.38,767.06,1611.16,2108.4,2694.53,3275.37,3854.37,4607.3,5932.67,6646.03,7836.91,9711.27,10353.81,10808.93,11341.81,11931.43,12196.47,12361.9,12747.26,12874.06,13389.11,13625.13,13959.86,13859.38,14606.89,14662.76,15010.93,16056.63,16166,17824.65,20885.37,21339.85,20610.95,23989.58,28776.18,31744.77,35110.76,37863.23,40201.4,47361.95,53394.5,69086.78,87055.54,96939.58,103894.88,106641,105302.41,112390.07,138269.37];
+
+const UDI_VALUE = 8.30;
+const EXEMPTION_UDIS = 700000;
+const EXEMPTION_MXN = EXEMPTION_UDIS * UDI_VALUE;
+
+// ─── HELPERS ─────────────────────────────────────────────────────────
+const fmt = (n) => n.toLocaleString("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmtFactor = (n) => n.toLocaleString("es-MX", { minimumFractionDigits: 5, maximumFractionDigits: 5 });
+
+function getINPCVenta(d) {
+  let m = d.getMonth() + 1, y = d.getFullYear();
+  if (d.getDate() < 10) m -= 2; else m -= 1;
+  if (m <= 0) { m += 12; y -= 1; }
+  const yd = INPC_DATA[String(y)];
+  return yd ? { value: yd[String(m)], year: y, month: m } : null;
+}
+function getINPCCompra(d) {
+  const m = d.getMonth() + 1, y = d.getFullYear(), yd = INPC_DATA[String(y)];
+  return yd ? { value: yd[String(m)], year: y, month: m } : null;
+}
+function getYearsHeld(a, b) { return Math.round((b.getTime() - a.getTime()) / (1000*60*60*24*365.25)); }
+function getFactor3151(y) { const i = Math.min(y, FACTORES_3151.length-1); return { factor: FACTORES_3151[i], index: i }; }
+function getTarifa(base) { for (const r of TARIFAS) { if (base >= r.li && base <= r.ls) return r; } return TARIFAS[TARIFAS.length-1]; }
+
+function calcISRFromGanancia(ganancia, yearsDivisor, owners) {
+  if (ganancia <= 0) return { isr: 0, isZero: true };
+  const gananciaAnual = ganancia / yearsDivisor;
+  const gananciaPorPropietario = gananciaAnual / owners;
+  const tarifa = getTarifa(gananciaPorPropietario);
+  const excedente = gananciaPorPropietario - tarifa.li;
+  const impParcial = excedente * (tarifa.pct / 100);
+  const impTarifa = impParcial + tarifa.cf;
+  const impPorAnios = impTarifa * yearsDivisor;
+  const isr = impPorAnios * owners;
+  return { isr, gananciaAnual, gananciaPorPropietario, tarifa, excedente, impParcial, impTarifa, impPorAnios, isZero: false };
+}
+
+const MN = ["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"];
+
+// ─── COLORS ──────────────────────────────────────────────────────────
+const C = {
+  bg: "#FFFFFF", surface: "#F8F7F4", border: "#E5E0D5", borderLight: "#EFECE5",
+  text: "#1F2937", textMid: "#4B5563", textMuted: "#7C7A72",
+  accent: "#2D6A2E", accentLight: "#EAF2E6", accentDark: "#1B4D1C",
+  beige: "#A6906B", beigeBg: "#F5F1EB",
+  greenSoft: "#3D8B3E", warn: "#B44040", warnBg: "#FEF2F2",
+};
+const FONT = "'Source Sans 3', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif";
+const FONT_H = "'Source Serif 4', Georgia, 'Times New Roman', serif";
+
+const S = {
+  page: { minHeight: "100vh", background: C.bg, fontFamily: FONT, color: C.text, padding: 0 },
+  header: { padding: "44px 32px 36px", borderBottom: `1px solid ${C.border}`, background: C.surface },
+  headerInner: { maxWidth: 800, margin: "0 auto" },
+  badge: { display: "inline-block", fontSize: 11, letterSpacing: "0.15em", textTransform: "uppercase", color: C.beige, border: `1px solid ${C.border}`, borderRadius: 20, padding: "5px 16px", marginBottom: 16, fontWeight: 600 },
+  title: { fontFamily: FONT_H, fontSize: 40, fontWeight: 600, color: C.text, margin: "0 0 8px", lineHeight: 1.15 },
+  subtitle: { fontSize: 16, color: C.textMuted, fontWeight: 400, margin: 0 },
+  main: { maxWidth: 800, margin: "0 auto", padding: "32px 32px 64px" },
+  card: { background: C.bg, border: `1px solid ${C.border}`, borderRadius: 14, padding: "28px 28px 24px", marginBottom: 24 },
+  cardTitle: { fontFamily: FONT_H, fontSize: 21, fontWeight: 600, color: C.text, margin: "0 0 22px", display: "flex", alignItems: "center", gap: 10 },
+  cardNum: { display: "inline-flex", alignItems: "center", justifyContent: "center", width: 30, height: 30, borderRadius: "50%", background: C.accentLight, color: C.accent, fontSize: 13, fontFamily: FONT, fontWeight: 700, flexShrink: 0 },
+  grid2: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 },
+  grid3: { display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 16 },
+  label: { display: "block", fontSize: 12, letterSpacing: "0.08em", textTransform: "uppercase", color: C.textMuted, marginBottom: 8, fontWeight: 600 },
+  input: { width: "100%", boxSizing: "border-box", background: C.surface, border: `1px solid ${C.border}`, borderRadius: 8, padding: "13px 14px", color: C.text, fontSize: 16, fontFamily: FONT, outline: "none", transition: "border-color 0.2s" },
+  inputFocus: { borderColor: C.accent },
+  btn: { width: "100%", padding: "16px", background: C.accent, border: "none", borderRadius: 10, color: "#fff", fontSize: 16, fontWeight: 700, fontFamily: FONT, cursor: "pointer", letterSpacing: "0.03em", transition: "all 0.2s", marginTop: 8 },
+  resultCard: { background: C.accentLight, border: "1px solid #C5D9BF", borderRadius: 14, padding: "32px 28px", marginBottom: 24 },
+  resultISR: { fontFamily: FONT_H, fontSize: 48, fontWeight: 700, color: C.accentDark, margin: "8px 0 6px" },
+  stepRow: { display: "flex", justifyContent: "space-between", alignItems: "flex-start", padding: "12px 0", borderBottom: `1px solid ${C.borderLight}`, gap: 12 },
+  stepLabel: { fontSize: 15, color: C.textMid, flex: 1 },
+  stepValue: { fontSize: 16, color: C.text, fontWeight: 600, textAlign: "right", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" },
+  stepHighlight: { color: C.accent, fontWeight: 700 },
+  tag: { display: "inline-block", fontSize: 10, padding: "3px 9px", borderRadius: 6, background: C.beigeBg, color: C.beige, fontWeight: 700, letterSpacing: "0.05em", marginLeft: 6, verticalAlign: "middle" },
+  tagGreen: { background: C.accentLight, color: C.accent },
+  error: { background: C.warnBg, border: "1px solid #FECACA", borderRadius: 8, padding: "14px 18px", color: C.warn, fontSize: 14, marginTop: 16 },
+  exemptionBox: { background: C.beigeBg, border: `1px solid ${C.border}`, borderRadius: 10, padding: "18px 22px", marginTop: 18 },
+  toggle: { display: "flex", borderRadius: 8, overflow: "hidden", border: `1px solid ${C.border}`, marginBottom: 22 },
+  toggleBtn: { flex: 1, padding: "12px 16px", fontSize: 15, fontWeight: 600, fontFamily: FONT, cursor: "pointer", border: "none", transition: "all 0.2s", textAlign: "center" },
+  checkbox: { display: "flex", alignItems: "center", gap: 10, marginTop: 14, cursor: "pointer" },
+};
+
+// ─── COMPONENT ───────────────────────────────────────────────────────
+function ISRCalculator() {
+  const today = new Date();
+  const todayStr = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,"0")}-${String(today.getDate()).padStart(2,"0")}`;
+
+  const [propertyType, setPropertyType] = useState("terreno");
+  const [costStr, setCostStr] = useState("");
+  const [landCostStr, setLandCostStr] = useState("");
+  const [constructionCostStr, setConstructionCostStr] = useState("");
+  const [unknownLandCost, setUnknownLandCost] = useState(false);
+  const [purchaseDateStr, setPurchaseDateStr] = useState("");
+  const [saleDateStr, setSaleDateStr] = useState(todayStr);
+  const [salePriceStr, setSalePriceStr] = useState("");
+  const [ownersStr, setOwnersStr] = useState("1");
+  const [calculated, setCalculated] = useState(false);
+  const [error, setError] = useState(null);
+  const [focusedField, setFocusedField] = useState(null);
+
+  const result = useMemo(() => {
+    if (!calculated) return null;
+    setError(null);
+    const salePrice = parseFloat(salePriceStr.replace(/,/g, ""));
+    const owners = parseInt(ownersStr) || 1;
+    if (!purchaseDateStr || !saleDateStr || isNaN(salePrice) || salePrice <= 0) { setError("Verifica que todos los campos tengan valores válidos."); return null; }
+    const purchaseDate = new Date(purchaseDateStr + "T00:00:00");
+    const saleDate = new Date(saleDateStr + "T00:00:00");
+    if (purchaseDate >= saleDate) { setError("La fecha de compra debe ser anterior a la fecha de venta."); return null; }
+
+    let costoTerreno, costoConstruccion, costoTotal;
+    if (propertyType === "terreno") {
+      costoTotal = parseFloat(costStr.replace(/,/g, ""));
+      if (isNaN(costoTotal) || costoTotal <= 0) { setError("Ingresa un costo de compra válido."); return null; }
+      costoTerreno = costoTotal; costoConstruccion = 0;
+    } else {
+      if (unknownLandCost) {
+        costoTotal = parseFloat(costStr.replace(/,/g, ""));
+        if (isNaN(costoTotal) || costoTotal <= 0) { setError("Ingresa un costo total de compra válido."); return null; }
+        costoTerreno = costoTotal * 0.20; costoConstruccion = costoTotal * 0.80;
+      } else {
+        costoTerreno = parseFloat(landCostStr.replace(/,/g, ""));
+        costoConstruccion = parseFloat(constructionCostStr.replace(/,/g, ""));
+        if (isNaN(costoTerreno) || isNaN(costoConstruccion) || costoTerreno < 0 || costoConstruccion < 0 || (costoTerreno+costoConstruccion) <= 0) { setError("Ingresa valores válidos para terreno y construcción."); return null; }
+        costoTotal = costoTerreno + costoConstruccion;
+      }
+    }
+
+    const inpcVenta = getINPCVenta(saleDate);
+    const inpcCompra = getINPCCompra(purchaseDate);
+    if (!inpcVenta?.value) { setError(`No se encontró INPC de venta para ${MN[inpcVenta?.month-1]||"?"} ${inpcVenta?.year||"?"}. Verifica que la tabla esté actualizada.`); return null; }
+    if (!inpcCompra?.value) { setError(`No se encontró INPC de compra para ${MN[purchaseDate.getMonth()]} ${purchaseDate.getFullYear()}.`); return null; }
+
+    const factorINPC = inpcVenta.value / inpcCompra.value;
+    const yearsHeld = getYearsHeld(purchaseDate, saleDate);
+    const yearsForTable = Math.max(yearsHeld, 1);
+    const { factor: factor3151 } = getFactor3151(yearsForTable);
+    const factorLabel = yearsForTable <= 1 ? "Hasta 1 año" : `Más de ${yearsForTable-1} hasta ${yearsForTable} años`;
+    const selectedFactor = Math.max(factorINPC, factor3151);
+    const factorSource = factorINPC >= factor3151 ? "INPC" : "Regla 3.15.1";
+
+    let costoConstruccionDepreciado = costoConstruccion, depreciationPct = 0, depreciationFloorApplied = false;
+    if (propertyType === "casa" && costoConstruccion > 0) {
+      depreciationPct = Math.min(yearsForTable * 3, 80);
+      costoConstruccionDepreciado = costoConstruccion * (1 - depreciationPct / 100);
+      const floor = costoConstruccion * 0.20;
+      if (costoConstruccionDepreciado < floor) { costoConstruccionDepreciado = floor; depreciationFloorApplied = true; }
+    }
+
+    const terrenoActualizado = costoTerreno * selectedFactor;
+    const construccionActualizada = costoConstruccionDepreciado * selectedFactor;
+    const costoActualizado = terrenoActualizado + construccionActualizada;
+    const minimumCost = salePrice * 0.10;
+    const costoFinal = Math.max(costoActualizado, minimumCost);
+    const minimumCostApplied = costoActualizado < minimumCost;
+    const ganancia = Math.max(salePrice - costoFinal, 0);
+    const yearsDivisor = Math.min(yearsForTable, 20);
+
+    const base = {
+      propertyType, salePrice, owners, purchaseDate, saleDate,
+      costoTerreno, costoConstruccion, costoTotal, unknownLandCost,
+      inpcVenta, inpcCompra, factorINPC, yearsHeld: yearsForTable, factor3151, factorLabel,
+      selectedFactor, factorSource, depreciationPct, costoConstruccionDepreciado, depreciationFloorApplied,
+      terrenoActualizado, construccionActualizada, costoActualizado,
+      minimumCost, minimumCostApplied, costoFinal, ganancia, yearsDivisor,
+    };
+    if (ganancia <= 0) return { ...base, isZero: true, isr: 0 };
+
+    const fullCalc = calcISRFromGanancia(ganancia, yearsDivisor, owners);
+    let exemption = null;
+    if (propertyType === "casa") {
+      if (salePrice <= EXEMPTION_MXN) {
+        exemption = { type: "full", isrExempt: 0 };
+      } else {
+        const gananciaExenta = ganancia * (EXEMPTION_MXN / salePrice);
+        const gananciaGravada = ganancia - gananciaExenta;
+        const ec = calcISRFromGanancia(gananciaGravada, yearsDivisor, owners);
+        exemption = { type: "partial", exemptAmount: EXEMPTION_MXN, gananciaGravada, isrExempt: ec.isr };
+      }
+    }
+    return { ...base, ...fullCalc, exemption };
+  }, [calculated, costStr, landCostStr, constructionCostStr, unknownLandCost, salePriceStr, purchaseDateStr, saleDateStr, ownersStr, propertyType]);
+
+  const handleCalc = () => { setCalculated(false); setTimeout(() => setCalculated(true), 0); };
+  const handleReset = () => { setCalculated(false); setError(null); setCostStr(""); setLandCostStr(""); setConstructionCostStr(""); setUnknownLandCost(false); setPurchaseDateStr(""); setSaleDateStr(todayStr); setSalePriceStr(""); setOwnersStr("1"); };
+  const switchType = (t) => { setPropertyType(t); setCalculated(false); setCostStr(""); setLandCostStr(""); setConstructionCostStr(""); setUnknownLandCost(false); };
+  const iStyle = (f) => ({ ...S.input, ...(focusedField === f ? S.inputFocus : {}) });
+
+  return (
+    <div style={S.page}>
+      <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:wght@400;600;700&display=swap" rel="stylesheet"/>
+
+      <header style={S.header}>
+        <div style={S.headerInner}>
+          <div style={S.badge}>Bienes inmuebles en México</div>
+          <h1 style={S.title}>Calculadora de ISR</h1>
+          <p style={S.subtitle}>Impuesto sobre la Renta por enajenación de bienes inmuebles — Art. 120 LISR</p>
+        </div>
+      </header>
+
+      <main style={S.main}>
+        <div style={S.card}>
+          <h2 style={S.cardTitle}><span style={S.cardNum}>1</span>Datos de la operación</h2>
+
+          <div style={S.toggle}>
+            {["terreno","casa"].map(t => (
+              <button key={t} onClick={() => switchType(t)} style={{
+                ...S.toggleBtn,
+                background: propertyType === t ? C.accentLight : "transparent",
+                color: propertyType === t ? C.accent : C.textMuted,
+              }}>
+                {t === "terreno" ? "Terreno" : "Casa / Construcción"}
+              </button>
+            ))}
+          </div>
+
+          {propertyType === "terreno" ? (
+            <div style={S.grid2}>
+              <div>
+                <label style={S.label}>Costo de compra (MXN)</label>
+                <input type="text" inputMode="decimal" placeholder="1,500,000" value={costStr}
+                  onChange={e => { setCostStr(e.target.value); setCalculated(false); }}
+                  onFocus={() => setFocusedField("cost")} onBlur={() => setFocusedField(null)} style={iStyle("cost")} />
+              </div>
+              <div>
+                <label style={S.label}>Fecha de compra</label>
+                <input type="date" value={purchaseDateStr}
+                  onChange={e => { setPurchaseDateStr(e.target.value); setCalculated(false); }}
+                  onFocus={() => setFocusedField("date")} onBlur={() => setFocusedField(null)} style={iStyle("date")} />
+              </div>
+            </div>
+          ) : (
+            <>
+              {unknownLandCost ? (
+                <div style={S.grid2}>
+                  <div>
+                    <label style={S.label}>Costo total de compra (MXN)</label>
+                    <input type="text" inputMode="decimal" placeholder="2,500,000" value={costStr}
+                      onChange={e => { setCostStr(e.target.value); setCalculated(false); }}
+                      onFocus={() => setFocusedField("cost")} onBlur={() => setFocusedField(null)} style={iStyle("cost")} />
+                  </div>
+                  <div>
+                    <label style={S.label}>Fecha de compra</label>
+                    <input type="date" value={purchaseDateStr}
+                      onChange={e => { setPurchaseDateStr(e.target.value); setCalculated(false); }}
+                      onFocus={() => setFocusedField("date")} onBlur={() => setFocusedField(null)} style={iStyle("date")} />
+                  </div>
+                </div>
+              ) : (
+                <div style={S.grid3}>
+                  <div>
+                    <label style={S.label}>Costo del terreno (MXN)</label>
+                    <input type="text" inputMode="decimal" placeholder="500,000" value={landCostStr}
+                      onChange={e => { setLandCostStr(e.target.value); setCalculated(false); }}
+                      onFocus={() => setFocusedField("land")} onBlur={() => setFocusedField(null)} style={iStyle("land")} />
+                  </div>
+                  <div>
+                    <label style={S.label}>Costo de construcción (MXN)</label>
+                    <input type="text" inputMode="decimal" placeholder="2,000,000" value={constructionCostStr}
+                      onChange={e => { setConstructionCostStr(e.target.value); setCalculated(false); }}
+                      onFocus={() => setFocusedField("constr")} onBlur={() => setFocusedField(null)} style={iStyle("constr")} />
+                  </div>
+                  <div>
+                    <label style={S.label}>Fecha de compra</label>
+                    <input type="date" value={purchaseDateStr}
+                      onChange={e => { setPurchaseDateStr(e.target.value); setCalculated(false); }}
+                      onFocus={() => setFocusedField("date")} onBlur={() => setFocusedField(null)} style={iStyle("date")} />
+                  </div>
+                </div>
+              )}
+              <div style={S.checkbox}
+                onClick={() => { setUnknownLandCost(!unknownLandCost); setCalculated(false); setCostStr(""); setLandCostStr(""); setConstructionCostStr(""); }}>
+                <div style={{
+                  width: 20, height: 20, borderRadius: 4, border: `2px solid ${unknownLandCost ? C.accent : C.border}`,
+                  background: unknownLandCost ? C.accentLight : "#fff",
+                  display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, transition: "all 0.2s",
+                }}>
+                  {unknownLandCost && <span style={{color: C.accent, fontSize: 13, lineHeight: 1, fontWeight: 700}}>✓</span>}
+                </div>
+                <span style={{fontSize: 15, color: C.textMid, userSelect: "none"}}>No sé el precio del terreno</span>
+              </div>
+              {unknownLandCost && (
+                <div style={{fontSize: 13, color: C.textMuted, marginTop: 4, marginLeft: 30}}>
+                  Se usará la regla 80/20: 20% terreno, 80% construcción.
+                </div>
+              )}
+            </>
+          )}
+
+          <div style={{...S.grid3, marginTop: 18}}>
+            <div>
+              <label style={S.label}>Precio de venta (MXN)</label>
+              <input type="text" inputMode="decimal" placeholder="3,000,000" value={salePriceStr}
+                onChange={e => { setSalePriceStr(e.target.value); setCalculated(false); }}
+                onFocus={() => setFocusedField("sale")} onBlur={() => setFocusedField(null)} style={iStyle("sale")} />
+            </div>
+            <div>
+              <label style={S.label}>Fecha de venta</label>
+              <input type="date" value={saleDateStr}
+                onChange={e => { setSaleDateStr(e.target.value); setCalculated(false); }}
+                onFocus={() => setFocusedField("saleDate")} onBlur={() => setFocusedField(null)} style={iStyle("saleDate")} />
+            </div>
+            <div>
+              <label style={S.label}>Núm. de propietarios</label>
+              <input type="number" min="1" max="20" value={ownersStr}
+                onChange={e => { setOwnersStr(e.target.value); setCalculated(false); }}
+                onFocus={() => setFocusedField("owners")} onBlur={() => setFocusedField(null)} style={iStyle("owners")} />
+            </div>
+          </div>
+
+          <div style={{display:"flex",gap:12,marginTop:22}}>
+            <button onClick={handleCalc} style={S.btn}
+              onMouseEnter={e => { e.target.style.background = C.greenSoft; }}
+              onMouseLeave={e => { e.target.style.background = C.accent; }}>
+              Calcular ISR
+            </button>
+            {calculated && (
+              <button onClick={handleReset}
+                style={{...S.btn, width:"auto", background:"transparent", border:`1px solid ${C.border}`, color: C.textMid, padding:"16px 26px"}}>
+                Limpiar
+              </button>
+            )}
+          </div>
+          {error && <div style={S.error}>{error}</div>}
+        </div>
+
+        {/* ═══ RESULTS ═══ */}
+        {result && !error && (
+          <>
+            <div style={S.resultCard}>
+              <div style={{fontSize:12, letterSpacing:"0.12em", textTransform:"uppercase", color: C.textMuted, fontWeight:600}}>
+                ISR a retener por el notario
+              </div>
+              <div style={S.resultISR}>${fmt(result.isr)}</div>
+              <div style={{fontSize:15, color: C.textMid}}>
+                {result.isZero
+                  ? "No hay ganancia gravable — el costo actualizado supera el precio de venta."
+                  : `Tasa efectiva: ${((result.isr / result.salePrice) * 100).toFixed(2)}% sobre el precio de venta`}
+              </div>
+
+              {result.exemption && !result.isZero && (
+                <div style={S.exemptionBox}>
+                  <div style={{fontSize:12, fontWeight:700, color: C.beige, textTransform:"uppercase", letterSpacing:"0.08em", marginBottom:10}}>
+                    Exención por casa habitación
+                  </div>
+                  {result.exemption.type === "full" ? (
+                    <div style={{fontSize:15, color: C.textMid, lineHeight:1.6}}>
+                      Si cumples con los requisitos de exención (comprobar que es tu domicilio habitual, no haber exentado otra venta en los últimos 3 años, y que el terreno no exceda 3 veces el área construida), <span style={{color: C.accent, fontWeight:700}}>podrías exentar el ISR por completo</span>, ya que el precio de venta no supera las 700,000 UDIs (≈ ${fmt(EXEMPTION_MXN)}).
+                    </div>
+                  ) : (
+                    <div style={{fontSize:15, color: C.textMid, lineHeight:1.6}}>
+                      Si cumples con los requisitos de exención (comprobar que es tu domicilio habitual, no haber exentado otra venta en los últimos 3 años, y que el terreno no exceda 3 veces el área construida), <span style={{color: C.accent, fontWeight:700}}>pagarías únicamente ${fmt(result.exemption.isrExempt)}</span>, ya que los primeros ${fmt(EXEMPTION_MXN)} (700,000 UDIs) del precio de venta están exentos.
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {!result.isZero && (
+              <>
+                {/* FACTOR CARD */}
+                <div style={S.card}>
+                  <h2 style={S.cardTitle}><span style={S.cardNum}>2</span>Actualización del costo</h2>
+                  <div style={S.stepRow}>
+                    <span style={S.stepLabel}>INPC Venta ({MN[result.inpcVenta.month-1]} {result.inpcVenta.year})</span>
+                    <span style={S.stepValue}>{fmtFactor(result.inpcVenta.value)}</span>
+                  </div>
+                  <div style={S.stepRow}>
+                    <span style={S.stepLabel}>INPC Compra ({MN[result.inpcCompra.month-1]} {result.inpcCompra.year})</span>
+                    <span style={S.stepValue}>{fmtFactor(result.inpcCompra.value)}</span>
+                  </div>
+                  <div style={S.stepRow}>
+                    <span style={S.stepLabel}>Factor INPC (Venta ÷ Compra)</span>
+                    <span style={S.stepValue}>{fmtFactor(result.factorINPC)}</span>
+                  </div>
+                  <div style={S.stepRow}>
+                    <span style={S.stepLabel}>Factor Regla 3.15.1 ({result.factorLabel})</span>
+                    <span style={S.stepValue}>{fmtFactor(result.factor3151)}</span>
+                  </div>
+                  <div style={{...S.stepRow, borderBottom:"none"}}>
+                    <span style={S.stepLabel}>Factor seleccionado <span style={{...S.tag,...S.tagGreen}}>{result.factorSource}</span></span>
+                    <span style={{...S.stepValue,...S.stepHighlight}}>{fmtFactor(result.selectedFactor)}</span>
+                  </div>
+                </div>
+
+                {/* COST CARD */}
+                <div style={S.card}>
+                  <h2 style={S.cardTitle}>
+                    <span style={S.cardNum}>3</span>
+                    {result.propertyType === "casa" ? "Depreciación y costo actualizado" : "Costo actualizado"}
+                  </h2>
+                  {result.propertyType === "casa" ? (
+                    <>
+                      <div style={S.stepRow}>
+                        <span style={S.stepLabel}>Costo del terreno</span>
+                        <span style={S.stepValue}>${fmt(result.costoTerreno)}</span>
+                      </div>
+                      <div style={S.stepRow}>
+                        <span style={S.stepLabel}>Costo de construcción</span>
+                        <span style={S.stepValue}>${fmt(result.costoConstruccion)}</span>
+                      </div>
+                      {result.unknownLandCost && (
+                        <div style={{fontSize:13, color: C.textMuted, padding:"0 0 8px", marginTop:-4}}>
+                          Desglose estimado con regla 80/20 sobre ${fmt(result.costoTotal)}
+                        </div>
+                      )}
+                      <div style={S.stepRow}>
+                        <span style={S.stepLabel}>
+                          Depreciación construcción ({result.depreciationPct}%)
+                          {result.depreciationFloorApplied && <span style={S.tag}>Piso 20%</span>}
+                        </span>
+                        <span style={S.stepValue}>−${fmt(result.costoConstruccion - result.costoConstruccionDepreciado)}</span>
+                      </div>
+                      <div style={S.stepRow}>
+                        <span style={S.stepLabel}>Construcción depreciada</span>
+                        <span style={S.stepValue}>${fmt(result.costoConstruccionDepreciado)}</span>
+                      </div>
+                      <div style={{...S.stepRow, paddingTop:14, borderTop:`1px solid ${C.border}`, marginTop:4}}>
+                        <span style={S.stepLabel}>Terreno actualizado (× factor)</span>
+                        <span style={S.stepValue}>${fmt(result.terrenoActualizado)}</span>
+                      </div>
+                      <div style={S.stepRow}>
+                        <span style={S.stepLabel}>Construcción actualizada (× factor)</span>
+                        <span style={S.stepValue}>${fmt(result.construccionActualizada)}</span>
+                      </div>
+                      <div style={{...S.stepRow, borderBottom: result.minimumCostApplied ? undefined : "none"}}>
+                        <span style={{...S.stepLabel,...S.stepHighlight}}>Costo actualizado total</span>
+                        <span style={{...S.stepValue,...S.stepHighlight}}>${fmt(result.costoActualizado)}</span>
+                      </div>
+                      {result.minimumCostApplied && (
+                        <div style={{...S.stepRow, borderBottom:"none"}}>
+                          <span style={S.stepLabel}>Costo mínimo (10% precio de venta) <span style={{...S.tag,...S.tagGreen}}>Aplicado</span></span>
+                          <span style={{...S.stepValue,...S.stepHighlight}}>${fmt(result.minimumCost)}</span>
+                        </div>
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      <div style={S.stepRow}>
+                        <span style={S.stepLabel}>Costo original</span>
+                        <span style={S.stepValue}>${fmt(result.costoTerreno)}</span>
+                      </div>
+                      <div style={{...S.stepRow, borderBottom:"none"}}>
+                        <span style={{...S.stepLabel,...S.stepHighlight}}>Costo actualizado (costo × factor)</span>
+                        <span style={{...S.stepValue,...S.stepHighlight}}>${fmt(result.costoActualizado)}</span>
+                      </div>
+                    </>
+                  )}
+                </div>
+
+                {/* GAIN CARD */}
+                <div style={S.card}>
+                  <h2 style={S.cardTitle}><span style={S.cardNum}>4</span>Ganancia y base gravable</h2>
+                  <div style={S.stepRow}>
+                    <span style={S.stepLabel}>Precio de venta</span>
+                    <span style={S.stepValue}>${fmt(result.salePrice)}</span>
+                  </div>
+                  <div style={S.stepRow}>
+                    <span style={S.stepLabel}>Costo actualizado{result.minimumCostApplied ? " (mínimo)" : ""}</span>
+                    <span style={S.stepValue}>${fmt(result.costoFinal)}</span>
+                  </div>
+                  <div style={S.stepRow}>
+                    <span style={{...S.stepLabel,...S.stepHighlight}}>Ganancia</span>
+                    <span style={{...S.stepValue,...S.stepHighlight}}>${fmt(result.ganancia)}</span>
+                  </div>
+                  <div style={S.stepRow}>
+                    <span style={S.stepLabel}>
+                      ÷ Años de tenencia
+                      {result.yearsDivisor < result.yearsHeld && <span style={S.tag}>Tope 20 años</span>}
+                    </span>
+                    <span style={S.stepValue}>{result.yearsDivisor}{result.yearsDivisor < result.yearsHeld ? ` (de ${result.yearsHeld})` : ""}</span>
+                  </div>
+                  <div style={S.stepRow}>
+                    <span style={S.stepLabel}>Ganancia anualizada</span>
+                    <span style={S.stepValue}>${fmt(result.gananciaAnual)}</span>
+                  </div>
+                  <div style={{...S.stepRow, borderBottom:"none"}}>
+                    <span style={S.stepLabel}>÷ Propietarios ({result.owners})</span>
+                    <span style={{...S.stepValue,...S.stepHighlight}}>${fmt(result.gananciaPorPropietario)}</span>
+                  </div>
+                </div>
+
+                {/* TARIFF CARD */}
+                <div style={S.card}>
+                  <h2 style={S.cardTitle}><span style={S.cardNum}>5</span>Aplicación de tarifa (Anexo 8)</h2>
+                  <div style={S.stepRow}>
+                    <span style={S.stepLabel}>Base gravable por propietario</span>
+                    <span style={S.stepValue}>${fmt(result.gananciaPorPropietario)}</span>
+                  </div>
+                  <div style={S.stepRow}>
+                    <span style={S.stepLabel}>Límite inferior</span>
+                    <span style={S.stepValue}>${fmt(result.tarifa.li)}</span>
+                  </div>
+                  <div style={S.stepRow}>
+                    <span style={S.stepLabel}>Excedente (base − lím. inferior)</span>
+                    <span style={S.stepValue}>${fmt(result.excedente)}</span>
+                  </div>
+                  <div style={S.stepRow}>
+                    <span style={S.stepLabel}>Tasa marginal</span>
+                    <span style={S.stepValue}>{result.tarifa.pct}%</span>
+                  </div>
+                  <div style={S.stepRow}>
+                    <span style={S.stepLabel}>Impuesto marginal (excedente × tasa)</span>
+                    <span style={S.stepValue}>${fmt(result.impParcial)}</span>
+                  </div>
+                  <div style={S.stepRow}>
+                    <span style={S.stepLabel}>Cuota fija</span>
+                    <span style={S.stepValue}>${fmt(result.tarifa.cf)}</span>
+                  </div>
+                  <div style={S.stepRow}>
+                    <span style={S.stepLabel}>Impuesto por propietario (marginal + cuota)</span>
+                    <span style={{...S.stepValue,...S.stepHighlight}}>${fmt(result.impTarifa)}</span>
+                  </div>
+                  <div style={{...S.stepRow, paddingTop:14, borderTop:`1px solid ${C.border}`, borderBottom:"none", marginTop:4}}>
+                    <span style={S.stepLabel}>× Años ({result.yearsDivisor})</span>
+                    <span style={S.stepValue}>${fmt(result.impPorAnios)}</span>
+                  </div>
+                  {result.owners > 1 && (
+                    <div style={{...S.stepRow, borderBottom:"none"}}>
+                      <span style={S.stepLabel}>× Propietarios ({result.owners})</span>
+                      <span style={{...S.stepValue,...S.stepHighlight}}>${fmt(result.isr)}</span>
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
+
+            <div style={{textAlign:"center", padding:"12px 0 0", fontSize:13, color: C.textMuted}}>
+              Cálculo informativo. No constituye asesoría fiscal. Consulta a un contador certificado.
+            </div>
+          </>
+        )}
+      </main>
+    </div>
+  );
+}
+
+
+ReactDOM.createRoot(document.getElementById("root")).render(<ISRCalculator />);
+</script>
+</body>
+</html>
